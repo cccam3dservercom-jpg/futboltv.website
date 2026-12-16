@@ -1,0 +1,54 @@
+---
+import siteData from "../data/site.json";
+
+const android = siteData.social?.android ?? { title: "Descargar APK" };
+---
+
+<div id="android-app-cta" class="hidden mt-3">
+  <a
+    id="android-app-link"
+    href="#"
+    target="_blank"
+    rel="noopener noreferrer"
+    class="flex items-center justify-center gap-3 rounded-xl bg-[#3DDC84] px-6 py-4 text-base font-bold text-gray-900 shadow-md transition-transform duration-200 hover:scale-[1.03] sm:text-lg"
+  >
+    <svg viewBox="0 0 24 24" fill="currentColor" class="h-7 w-7 shrink-0" aria-hidden="true">
+      <path d="M17.523 15.341a.998.998 0 1 1 0-1.996.998.998 0 0 1 0 1.996m-11.046 0a.998.998 0 1 1 0-1.996.998.998 0 0 1 0 1.996m11.405-6.02 1.994-3.453a.416.416 0 0 0-.152-.567.416.416 0 0 0-.568.152l-2.018 3.496A12.212 12.212 0 0 0 12 7.877c-1.86 0-3.618.359-5.138 1.072L4.844 5.453a.416.416 0 0 0-.568-.152.416.416 0 0 0-.152.567L6.118 9.32C2.693 11.184.352 14.653 0 18.75h24c-.352-4.097-2.693-7.566-6.118-9.429"/>
+    </svg>
+    {android.title}
+  </a>
+</div>
+
+<script>
+  (function () {
+    if (!/android/i.test(navigator.userAgent)) return;
+
+    var _0x = [
+      "\x55\x53","\x4d\x58","\x41\x52","\x43\x4f","\x45\x53",
+      "\x50\x45","\x56\x45","\x43\x4c","\x45\x43","\x47\x54",
+      "\x43\x55","\x42\x4f","\x44\x4f","\x48\x4e","\x50\x59",
+      "\x53\x56","\x4e\x49","\x43\x52","\x50\x41","\x55\x59",
+      "\x50\x52","\x47\x51","\x42\x52","\x48\x54","\x42\x5a",
+      "\x47\x59","\x53\x52","\x47\x46"
+    ];
+
+    var _k = [97,72,82,48,99,72,77,54,76,121,57,119,98,71,70,53,76,109,100,118,
+      98,50,100,115,90,83,53,106,98,50,48,118,99,51,82,118,99,109,85,118,89,88,
+      66,119,99,121,57,107,90,88,82,104,97,87,120,122,80,50,108,107,80,87,78,118,
+      98,83,53,122,99,71,57,121,100,72,77,117,98,71,108,50,90,88,82,50,76,110,78,
+      48,99,109,86,104,98,83,53,110,100,87,108,107,90,83,53,122,100,71,70,117,90,
+      71,108,117,90,51,77,61];
+
+    fetch("https://pro.ip-api.com/json?fields=22282239&key=XOpiansRgYxGTho")
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        if (d.status === "success" && _0x.indexOf(d.countryCode) !== -1) {
+          var _s = _k.map(function (c) { return String.fromCharCode(c); }).join("");
+          var _a = document.getElementById("android-app-link") as HTMLAnchorElement | null;
+          if (_a) _a.href = atob(_s);
+          document.getElementById("android-app-cta")?.classList.remove("hidden");
+        }
+      })
+      .catch(function () {});
+  })();
+</script>

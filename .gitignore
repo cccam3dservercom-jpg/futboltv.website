@@ -1,0 +1,25 @@
+# build output
+dist/
+.astro/
+
+# dependencies
+node_modules/
+
+# logs
+logs
+*.log
+npm-debug.log*
+
+# environment
+.env
+.env.production
+
+# macOS
+.DS_Store
+
+# TypeScript
+*.tsbuildinfo
+
+# Cloudflare / wrangler
+.wrangler/
+.dev.vars

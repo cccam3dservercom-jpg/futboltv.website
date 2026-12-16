@@ -1,0 +1,97 @@
+---
+import siteData from "../data/site.json";
+
+// Backlinks to our other sites — set "enabled" to 1 in site.json to show a link, 0 to hide it.
+const backlinks = (siteData.backlinks ?? []).filter((link) => link.enabled === 1 && link.url);
+---
+
+<footer class="site-footer mt-auto text-white">
+  <div class="footer-inner flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+    <div class="footer-brand">
+      <a href="/">{siteData.siteName}</a>
+      <span>© {new Date().getFullYear()} {siteData.siteName} TV</span>
+    </div>
+    <ul class="flex flex-wrap gap-4">
+      <li>
+        <a href="/nosotros" class="text-sm text-white transition-colors hover:text-green-600">
+          Nosotros
+        </a>
+      </li>
+      <li>
+        <a href="/contacto" class="text-sm text-white transition-colors hover:text-green-600">
+          Contacto
+        </a>
+      </li>
+      <li>
+        <a href="/politica-de-privacidad" class="text-sm text-white transition-colors hover:text-green-600">
+          Privacidad
+        </a>
+      </li>
+      <li>
+        <a href="/terminos-y-condiciones" class="text-sm text-white transition-colors hover:text-green-600">
+          Términos
+        </a>
+      </li>
+      <li>
+        <a href="/dmca" class="text-sm text-white transition-colors hover:text-green-600">
+          DMCA
+        </a>
+      </li>
+      <li>
+        <a href="/deportes" class="text-sm text-white transition-colors hover:text-green-600">
+          Deportes en vivo
+        </a>
+      </li>
+      <li>
+        <a href="/#canales" class="text-sm text-white transition-colors hover:text-green-600">
+          Canales en vivo
+        </a>
+      </li>
+    </ul>
+  </div>
+
+  {backlinks.length > 0 && (
+    <div class="footer-inner mt-3 border-t border-gray-700 pt-3">
+      <ul class="flex flex-wrap gap-x-4 gap-y-2">
+        {backlinks.map((link) => (
+          <li>
+            <a href={link.url} target="_blank" rel="noopener" class="text-sm text-gray-300 transition-colors hover:text-green-600">
+              {link.title}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  )}
+
+  <!-- Histats.com visitor counter (hidden) -->
+  <div style="display:none;">
+    <div id="histats_counter"></div>
+    <script is:inline type="text/javascript">
+      var _Hasync = _Hasync || [];
+      _Hasync.push(['Histats.start', '1,5060148,4,511,95,18,00000000']);
+      _Hasync.push(['Histats.fasi', '1']);
+      _Hasync.push(['Histats.track_hits', '']);
+      (function () {
+        var hs = document.createElement('script');
+        hs.type = 'text/javascript';
+        hs.async = true;
+        hs.src = '//s10.histats.com/js15_as.js';
+        (document.getElementsByTagName('head')[0] || document.getElementsByTagName('body')[0]).appendChild(hs);
+      })();
+    </script>
+    <noscript><a href="/" target="_blank"><img src="//sstatic1.histats.com/0.gif?5060148&101" alt="web hit counter" style="border:0" /></a></noscript>
+  </div>
+</footer>
+
+<style>
+  .site-footer { padding: 2.5rem 0; border-top: 3px solid #15803d; background: #1f2937; }
+  .footer-inner { width: 100%; padding-inline: var(--page-gutter); }
+  .site-footer > div:first-child { align-items: start; gap: 2rem; }
+  .footer-brand { flex-shrink: 0; }
+  .footer-brand > a { font-size: 1.25rem; font-weight: 750; letter-spacing: -.035em; }
+  .footer-brand span { display: block; margin-top: 1rem; font-size: .75rem; color: #adbbb2; }
+  .site-footer ul { gap: .75rem 1.25rem; }
+  .site-footer li a { display: inline-block; padding-block: .35rem; color: #d5dfd9; }
+  .site-footer li a:hover { color: #86efac; }
+</style>

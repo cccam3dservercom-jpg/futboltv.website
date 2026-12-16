@@ -1,0 +1,87 @@
+{
+  "siteName": "Fútbol Libre",
+  "title": "Fútbol Libre - Horarios de fútbol hoy y canales en vivo",
+  "description": "Sigue el fútbol hoy en Fútbol Libre con horarios de Liga MX, fútbol colombiano y torneos de Europa y América. Revisa la programación y elige un reproductor.",
+  "keywords": "fútbol libre, tv libre, fútbol hoy, fútbol colombiano, pelota libre, fútbol en vivo, partidos de hoy, horarios de fútbol, agenda deportiva, canales deportivos en vivo, ver fútbol por internet, liga mx en vivo, liga mx femenil, liga betplay, laliga en directo, copa libertadores, copa sudamericana, uefa champions league, premier league, liga profesional argentina, eliminatorias concacaf, eliminatorias conmebol, espn en vivo méxico, fox sports en vivo, tudn en directo",
+  "path": "/",
+  "robots": "index, follow",
+  "locale": "es_MX",
+  "og": {
+    "title": "Fútbol Libre - Horarios de fútbol hoy y canales en vivo",
+    "description": "Sigue el fútbol hoy en Fútbol Libre con horarios de Liga MX, fútbol colombiano y torneos de Europa y América. Revisa la programación y elige un reproductor.",
+    "type": "website",
+    "image": "/img/futbollibre.png",
+    "imageWidth": 512,
+    "imageHeight": 512
+  },
+  "twitter": {
+    "card": "summary",
+    "title": "Fútbol Libre - Horarios de fútbol hoy y canales en vivo",
+    "description": "Sigue el fútbol hoy en Fútbol Libre con horarios de Liga MX, fútbol colombiano y torneos de Europa y América. Revisa la programación y elige un reproductor.",
+    "image": "/img/futbollibre.png"
+  },
+  "siteSchema": {
+    "name": "Fútbol Libre",
+    "url": "/",
+    "description": "Directorio web y agenda diaria de partidos de fútbol, ligas latinoamericanas y canales deportivos con señales en vivo desde fuentes externas.",
+    "inLanguage": "es"
+  },
+  "orgSchema": {
+    "name": "Fútbol Libre",
+    "url": "/",
+    "logo": "/img/futbollibre.png",
+    "sameAs": []
+  },
+  "social": {
+    "discord": {
+      "title": "Únete a nuestro Discord",
+      "url": "https://discord.gg/NzKp39ggew"
+    },
+    "telegram": {
+      "title": "Únete a nuestro canal de Telegram",
+      "url": "https://t.me/+LVgFN6d6ysEzYjUx"
+    },
+    "android": {
+      "title": "Descargar APK",
+      "url": "https://play.google.com/store/apps/details?id=com.sports.livetv.stream.guide.standings"
+    }
+  },
+  "backlinks": [
+    {
+      "enabled": 0,
+      "title": "Mi otro sitio 1",
+      "url": "https://example.com"
+    },
+    {
+      "enabled": 0,
+      "title": "Mi otro sitio 2",
+      "url": "https://example.org"
+    }
+  ],
+  "faqs": [
+    {
+      "q": "¿Tiene algún costo ver los encuentros disponibles en Fútbol Libre?",
+      "a": "El acceso al directorio de canales y a la agenda diaria en la web es gratuito y sin suscripciones. No obstante, la disponibilidad de cada señal depende de reproductores externos de terceros, que pueden mostrar anuncios o presentar restricciones."
+    },
+    {
+      "q": "¿Hace falta crear una cuenta o descargar programas para entrar?",
+      "a": "No se requiere registro ni instalación de software para usar el portal desde tu navegador web. Basta con elegir un partido en la agenda o abrir un canal del listado. Para Android existe un enlace opcional, aunque es totalmente prescindible."
+    },
+    {
+      "q": "¿Las transmisiones se reproducen en calidad HD o 1080p?",
+      "a": "Muchas señales se ofrecen en alta definición cuando la fuente original lo permite, pero no es posible garantizar resolución 1080p en todos los encuentros. La nitidez y fluidez cambian según el proveedor externo y la velocidad de tu conexión."
+    },
+    {
+      "q": "¿En qué dispositivos funciona mejor la reproducción de los partidos?",
+      "a": "Puedes abrir el sitio desde teléfonos celulares, tabletas, computadoras y Smart TV mediante un navegador moderno con JavaScript activado. En ciertos televisores o navegadores móviles antiguos, algunos reproductores incrustados pueden cargar más lento o limitar la pantalla completa."
+    },
+    {
+      "q": "¿Qué puedo hacer si el video se traba o deja de cargar?",
+      "a": "Pulsa el botón «Recargar canal» o «Recargar» dentro del reproductor para reiniciar la señal. Si la falla persiste, actualiza la página, revisa tu red wifi o datos y selecciona otro reproductor alternativo listado para el mismo encuentro en la agenda."
+    },
+    {
+      "q": "¿Qué ligas y copas se pueden seguir desde Fútbol Libre?",
+      "a": "El catálogo incluye Liga MX, LaLiga, Copa Libertadores, Champions League y competiciones como Liga BetPlay o Premier League. Sin embargo, la emisión en vivo de cada juego no está asegurada y depende del horario, canal, proveedor externo y región."
+    }
+  ]
+}

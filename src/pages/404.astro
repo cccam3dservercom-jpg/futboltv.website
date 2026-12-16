@@ -1,0 +1,13 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+Astro.response.status = 404;
+---
+
+<BaseLayout title="Página no encontrada | Fútbol Libre" description="La página que buscas no está disponible. Explora la agenda y los canales de Fútbol Libre." path={Astro.url.pathname} robots="noindex, follow">
+  <main id="main-content" class="page-shell flex-1">
+    <p class="eyebrow">Página no encontrada</p>
+    <h1 class="my-4 text-3xl font-bold text-emerald-800">Este encuentro está en otro lugar.</h1>
+    <p class="mb-6 text-gray-600">La página que buscas no existe. Vuelve al inicio para explorar la agenda y los canales deportivos.</p>
+    <a href="/" class="button-primary">Volver al inicio</a>
+  </main>
+</BaseLayout>

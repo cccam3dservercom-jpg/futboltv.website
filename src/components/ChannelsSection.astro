@@ -1,0 +1,88 @@
+---
+import { CHANNELS } from "../lib/channels";
+
+const CATEGORIES = ["Todos", "Fútbol", "Deportes"];
+const lower = (s: string) => s.toLowerCase();
+---
+
+<div>
+  <div class="filter-bar">
+    <label class="search-field">
+      <span class="sr-only">Buscar canal</span>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg>
+      <input id="ch-search" type="search" placeholder="Buscar canal…" />
+    </label>
+    <label for="ch-filter" class="sr-only">Filtrar por categoría</label>
+    <select id="ch-filter">
+      {CATEGORIES.map((c) => <option value={c}>{c === "Todos" ? "Todas las categorías" : c}</option>)}
+    </select>
+  </div>
+  <p id="ch-status" class="sr-only" role="status"></p>
+  <div id="ch-grid" class="channel-grid">
+    {CHANNELS.map((ch) => (
+      <a data-name={lower(ch.name)} data-category={ch.category} href={`/en-vivo/${ch.slug}`} class="channel-card">
+        <div class="channel-art">
+          <img src={ch.image} alt={`Logo de ${ch.name}`} width="256" height="256" loading="lazy" class="h-24 w-24 object-contain" />
+        </div>
+        <div class="channel-info">
+          <h3>{ch.name}</h3>
+          <p>{ch.tagline}</p>
+          <span class="channel-action"><svg width="13" height="13" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M5 2.5v11L13 8z"/></svg> Ver canal</span>
+        </div>
+      </a>
+    ))}
+  </div>
+  <div id="ch-empty" class="hidden channel-empty">
+    <p>No encontramos canales con esos filtros.</p>
+    <button id="ch-reset" class="button-secondary">Limpiar búsqueda</button>
+  </div>
+</div>
+
+<style>
+  .channel-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr)); gap: 1rem; }
+  .channel-card { overflow: hidden; border: 1px solid var(--line); border-radius: .85rem; background: white; transition: transform .2s, border-color .2s, box-shadow .2s; }
+  .channel-card:hover { transform: translateY(-3px); border-color: #a6cdb4; box-shadow: 0 8px 20px #183e2310; }
+  .channel-card.hidden { display: none; }
+  .channel-art { display: flex; height: 8.5rem; align-items: center; justify-content: center; margin: .6rem .6rem 0; border-radius: .5rem; background: #f5f8f6; }
+  .channel-info { padding: 1rem; }
+  h3 { color: #203b2d; font-weight: 750; font-size: 1rem; letter-spacing: -.025em; }
+  .channel-info p { color: #69776e; font-size: .875rem; margin: .25rem 0 1rem; line-height: 1.5; }
+  .channel-action { display: flex; align-items: center; justify-content: center; gap: .4rem; padding: .5rem; border: 1px solid #d1e7d8; border-radius: .4rem; background: #eff9f2; color: #15803d; font-size: .875rem; font-weight: 650; }
+  .channel-card:hover .channel-action { background: #15803d; border-color: #15803d; color: white; }
+  .channel-empty { padding: 2rem 1rem; border: 1px dashed var(--line); border-radius: .75rem; text-align: center; color: #63756a; }
+  .channel-empty p { margin-bottom: 1rem; }
+  @media (max-width: 639px) { .channel-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; } .channel-info { padding: .8rem; } }
+  @media (max-width: 359px) { .channel-grid { grid-template-columns: minmax(0, 1fr); } }
+</style>
+
+<script>
+  const grid = document.getElementById("ch-grid");
+  const search = document.getElementById("ch-search") as HTMLInputElement | null;
+  const filter = document.getElementById("ch-filter") as HTMLSelectElement | null;
+  const empty = document.getElementById("ch-empty");
+  const status = document.getElementById("ch-status");
+  const cards = Array.from(grid?.querySelectorAll<HTMLElement>("a") ?? []);
+
+  const apply = () => {
+    const q = (search?.value ?? "").toLowerCase().trim();
+    const cat = filter?.value ?? "Todos";
+    let visible = 0;
+    for (const card of cards) {
+      const okCat = cat === "Todos" || card.dataset.category === cat;
+      const okQ = (card.dataset.name ?? "").includes(q);
+      card.classList.toggle("hidden", !(okCat && okQ));
+      if (okCat && okQ) visible++;
+    }
+    empty?.classList.toggle("hidden", visible > 0);
+    if (status) status.textContent = `${visible} canales encontrados`;
+  };
+
+  document.getElementById("ch-reset")?.addEventListener("click", () => {
+    if (search) search.value = "";
+    if (filter) filter.value = "Todos";
+    apply();
+    search?.focus();
+  });
+  search?.addEventListener("input", apply);
+  filter?.addEventListener("change", apply);
+</script>

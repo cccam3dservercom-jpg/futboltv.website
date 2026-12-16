@@ -1,0 +1,91 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { pageMeta } from "../lib/seo";
+
+const meta = pageMeta({
+  title: "Contacto | Fútbol Libre TV",
+  description:
+    "Contacta con Fútbol Libre TV. Reporta problemas con los canales en vivo, sugiere canales o envía comentarios sobre el servicio.",
+  path: "/contacto",
+  keywords:
+    "contacto fútbol libre, reportar canal caído, soporte fútbol libre, sugerir canales",
+});
+---
+
+<BaseLayout
+  title={meta.title}
+  description={meta.description}
+  path={meta.path}
+  pageType="ContactPage"
+  keywords={meta.keywords}
+>
+  <main id="main-content" class="page-shell flex-1">
+    <h1 class="mt-3 mb-5 text-center text-4xl font-bold text-emerald-800">
+      Contacto
+    </h1>
+    <p class="mb-6 text-lg text-gray-600">
+      ¿Tienes problemas con algún canal en vivo, quieres sugerir un canal o
+      reportar un enlace caído? Escríbenos y te ayudaremos lo antes posible.
+    </p>
+
+    <div class="mb-6 rounded-xl bg-gray-100 p-5">
+      <p class="mb-1 mt-4 font-semibold text-gray-800">Respuesta</p>
+      <p class="text-gray-600">Intentamos responder en menos de 24 horas.</p>
+    </div>
+
+    <form class="rounded-xl bg-white p-6 shadow-[0_10px_15px_rgba(0,0,0,0.1)]">
+      <label for="nombre" class="mb-1 block font-semibold text-gray-800">Nombre</label>
+      <input
+        type="text"
+        id="nombre"
+        name="nombre"
+        class="mb-4 w-full rounded-md border border-gray-300 p-2.5"
+        placeholder="Tu nombre"
+      />
+      <label for="email" class="mb-1 block font-semibold text-gray-800">Correo electrónico</label>
+      <input
+        type="email"
+        id="email"
+        name="email"
+        class="mb-4 w-full rounded-md border border-gray-300 p-2.5"
+        placeholder="tucorreo@ejemplo.com"
+      />
+      <label for="mensaje" class="mb-1 block font-semibold text-gray-800">Mensaje</label>
+      <textarea
+        id="mensaje"
+        name="mensaje"
+        rows={5}
+        class="mb-4 w-full rounded-md border border-gray-300 p-2.5"
+        placeholder="Describe tu problema o sugerencia…"
+      ></textarea>
+      <button
+        type="submit"
+        class="rounded-full bg-green-700 px-6 py-2 font-bold text-white transition-colors hover:bg-green-800"
+      >
+        Enviar mensaje
+      </button>
+    </form>
+
+    <section class="content-panel">
+      <h2 class="mb-4 text-2xl font-semibold text-emerald-800">Qué incluir en tu mensaje</h2>
+      <div class="editorial-columns">
+        <div>
+          <h3 class="mb-2 text-lg font-semibold">Si un canal no reproduce</h3>
+          <ul class="mb-4 list-disc pl-6 text-gray-600">
+            <li>El nombre del canal o del partido que intentabas abrir.</li>
+            <li>La dirección completa de la página donde ocurrió el problema.</li>
+            <li>El dispositivo y el navegador que estás usando.</li>
+            <li>La hora aproximada y el mensaje de error, si aparece alguno.</li>
+          </ul>
+          <p class="text-gray-600">Estos datos ayudan a distinguir un problema de la página de una interrupción en la fuente de la transmisión.</p>
+        </div>
+        <div>
+          <h3 class="mb-2 text-lg font-semibold">Antes de reportar una interrupción</h3>
+          <p class="mb-4 text-gray-600">Prueba el botón «Recargar canal» de la página del canal o «Recargar» en el reproductor de la agenda. Si estás viendo un partido, revisa si el mismo evento ofrece otra opción de reproducción. Algunas fuentes pueden estar temporalmente fuera de servicio.</p>
+          <h3 class="mb-2 text-lg font-semibold">Sugerencias y derechos de autor</h3>
+          <p class="text-gray-600">Para proponer una mejora, explica qué sección utilizas y qué te gustaría encontrar. Si tu consulta se refiere a derechos sobre un contenido, utiliza la información del <a href="/dmca" class="text-green-700 underline">aviso DMCA</a> para preparar tu notificación.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+</BaseLayout>

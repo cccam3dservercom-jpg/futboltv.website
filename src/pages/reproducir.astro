@@ -1,0 +1,57 @@
+---
+// Reproductor — blank fullscreen page that plays a stream at 100% width/height.
+//
+// Loaded inside the agenda modal (and via the ↗ link / direct visits) with the
+// stream URL passed as `?url=<encoded>`. Because it's a mostly-empty "middle"
+// page, it also fires the site's popunder ad script on load.
+//
+// Deliberately minimal (no Header/Footer) so nothing overlaps the player.
+---
+
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Ver en vivo | Fútbol Libre TV</title>
+    <meta name="robots" content="noindex, follow" />
+    <style>
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        background: #000;
+      }
+      #player {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        border: 0;
+        background: #000;
+      }
+    </style>
+
+    <!-- popunder ad (kept verbatim from the ad dashboard) -->
+    <script is:inline type="text/javascript" data-cfasync="false">
+      /*<![CDATA[/* */
+      (function(){var z=window,m="af7725e944f40a512bb630cfeff1a856",y=[["siteId",856-826-868*592-438+5686743],["minBid",0],["popundersPerIP","0"],["delayBetween",0],["default",false],["defaultPerDay",0],["topmostLayer","auto"]],k=["d3d3LmNkbjRhZHMuY29tL21pL3FqcXVlcnkuY2FyZXQubWluLmpz","ZDNnNW92Zm5nanc5YncuY2xvdWRmcm9udC5uZXQvTXVtRHovQmdZL3pib290c3RyYXAtZGF0ZXRpbWVwaWNrZXIubWluLmNzcw==","d3d3LmpsbXNwcmF5cGV6Y3QuY29tL0tGWVVNL2RqcXVlcnkuY2FyZXQubWluLmpz","d3d3LnV4c3l5bndvZGYuY29tL1pjL3Bwd3gvcWJvb3RzdHJhcC1kYXRldGltZXBpY2tlci5taW4uY3Nz"],w=-1,v,b,p=function(){clearTimeout(b);w++;if(k[w]&&!(1821262525000<(new Date).getTime()&&1<w)){v=z.document.createElement("script");v.type="text/javascript";v.async=!0;var i=z.document.getElementsByTagName("script")[0];v.src="https://"+atob(k[w]);v.crossOrigin="anonymous";v.onerror=p;v.onload=function(){clearTimeout(b);z[m.slice(0,16)+m.slice(0,16)]||p()};b=setTimeout(p,5E3);i.parentNode.insertBefore(v,i)}};if(!z[m]){try{Object.freeze(z[m]=y)}catch(e){}p()}})();
+      /*]]>/* */
+    </script>
+  </head>
+  <body>
+    <iframe
+      id="player"
+      title="Reproductor de la transmisión en vivo"
+      allow="autoplay; encrypted-media; picture-in-picture"
+      allowfullscreen
+    ></iframe>
+
+    <script>
+      // Read ?url= and load it into the fullscreen iframe.
+      const url = new URLSearchParams(window.location.search).get("url");
+      const frame = document.getElementById("player") as HTMLIFrameElement | null;
+      if (url && frame) frame.src = url;
+    </script>
+  </body>
+</html>

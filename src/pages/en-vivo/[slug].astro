@@ -1,0 +1,118 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import AdSlot from "../../components/AdSlot.astro";
+import BottomAd from "../../components/BottomAd.astro";
+import ChannelPlayer from "../../components/ChannelPlayer.astro";
+import SideAds from "../../components/SideAds.astro";
+import SocialButtons from "../../components/SocialButtons.astro";
+import { CHANNELS, getChannelBySlug } from "../../lib/channels";
+import { pageMeta } from "../../lib/seo";
+
+const { slug } = Astro.params;
+const ch = getChannelBySlug(slug ?? "");
+if (!ch) return Astro.rewrite("/404");
+
+const title = `${ch.name} en vivo en México | Fútbol Libre TV`;
+const meta = pageMeta({
+  title,
+  description: ch.description,
+  path: `/en-vivo/${ch.slug}`,
+  keywords: `${ch.name} en vivo, ${ch.name} por internet, ${ch.name} México, ver ${ch.name} online`,
+});
+
+const channelSchema = {
+  "@context": "https://schema.org",
+  "@type": "TelevisionChannel",
+  name: ch.name,
+  url: new URL(`/en-vivo/${ch.slug}`, Astro.url.origin).href,
+  description: ch.description,
+  image: new URL(ch.image, Astro.url.origin).href,
+};
+---
+
+<BaseLayout
+  title={meta.title}
+  description={meta.description}
+  path={meta.path}
+  hasSideAds
+  breadcrumbName={ch.name}
+  keywords={meta.keywords}
+  jsonLd={[channelSchema]}
+>
+  <main id="main-content" class="page-shell with-side-ads flex-1">
+    <!-- Player -->
+    <section>
+      <div class="channel-heading">
+        <img
+          src={ch.image}
+          alt={`Logo de ${ch.name}`}
+          width="256"
+          height="256"
+          class="h-14 w-14 object-contain"
+        />
+        <h1 class="text-center text-3xl font-bold text-emerald-800">
+          {ch.name} en vivo en México
+        </h1>
+      </div>
+      <ChannelPlayer src={ch.embed} title={`${ch.name} en vivo`} />
+    </section>
+
+    <!-- 160px ads: fixed sides on desktop; near the top on phones so they get
+         an impression as soon as the page loads -->
+    <SideAds />
+
+    <!-- Ad: leaderboard right below the player (hidden on phones) -->
+    <AdSlot unit="leaderboard" wrapperClass="my-6 hidden md:block" />
+
+    <!-- Join our community -->
+    <SocialButtons />
+
+    <!-- SEO content -->
+    <section class="mt-8 mb-6">
+      <p class="mb-4 text-gray-600">{ch.intro}</p>
+
+      <h2 class="mb-3 text-2xl font-semibold text-emerald-800">
+        Programación de {ch.name}
+      </h2>
+      <p class="mb-3 text-gray-600">
+        La programación de {ch.name} abarca una amplia gama de disciplinas
+        deportivas. Entre sus contenidos destacan:
+      </p>
+      <ul class="mb-4 list-disc pl-6 text-gray-700">
+        {ch.sports.map((s) => (
+          <li class="mb-1">
+            <strong>{s.name}:</strong> {s.detail}
+          </li>
+        ))}
+      </ul>
+
+      <p class="text-gray-600">{ch.note}</p>
+    </section>
+    <section class="content-panel" aria-labelledby="channel-viewing-guide">
+      <h2 id="channel-viewing-guide" class="mb-4 text-2xl font-semibold text-emerald-800">Cómo seguir {ch.name} desde esta página</h2>
+      <div class="editorial-columns">
+        <div>
+          <h3 class="mb-2 text-lg font-semibold">Reproducción y programación</h3>
+          <p class="mb-4 text-gray-600">El reproductor de {ch.name} está al inicio de la página. Pulsa el control de reproducción de la señal y, si quieres ampliar la imagen, utiliza la opción de pantalla completa del reproductor cuando esté disponible.</p>
+          <p class="text-gray-600">Si buscas un partido concreto, consulta la <a href="/#agenda" class="text-green-700 underline">agenda de partidos</a>. Allí puedes buscar el equipo y revisar las opciones de ese evento. La programación de una señal puede cambiar; que {ch.name} figure en el directorio no garantiza la emisión de un encuentro específico.</p>
+        </div>
+        <div>
+          <h3 class="mb-2 text-lg font-semibold">Si la señal no carga o se interrumpe</h3>
+          <p class="mb-4 text-gray-600">Utiliza «Recargar canal» para volver a abrir la fuente. Si el problema continúa, comprueba tu conexión y prueba otra opción del mismo partido en la agenda. La calidad y la disponibilidad dependen de la fuente de terceros y de tu conexión.</p>
+          <p class="text-gray-600">Para <a href="/contacto" class="text-green-700 underline">reportar un problema con {ch.name}</a>, incluye la dirección de esta página, la hora aproximada y el dispositivo que utilizas. También puedes explorar las otras señales del directorio en los enlaces de abajo.</p>
+        </div>
+      </div>
+    </section>
+    <section class="content-panel" aria-labelledby="related-channels">
+      <h2 id="related-channels" class="mb-4 text-2xl font-semibold text-emerald-800">Otros canales deportivos</h2>
+      <ul class="channel-links">
+        {CHANNELS.filter((channel) => channel.slug !== ch.slug).map((channel) => (
+          <li><a href={`/en-vivo/${channel.slug}`}>{channel.name} en vivo</a></li>
+        ))}
+      </ul>
+    </section>
+  </main>
+
+  <!-- Mobile bottom banner -->
+  <BottomAd />
+</BaseLayout>

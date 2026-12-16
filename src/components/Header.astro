@@ -1,0 +1,76 @@
+---
+import siteData from "../data/site.json";
+
+const NAV = [
+  { label: "Inicio", href: "/" },
+  { label: "Deportes", href: "/deportes" },
+  { label: "Canales", href: "/#canales" },
+  { label: "Nosotros", href: "/nosotros" },
+  { label: "Contacto", href: "/contacto" },
+];
+const currentPath = Astro.url.pathname.replace(/\/$/, "") || "/";
+const isCurrent = (href: string) => currentPath === href;
+---
+
+<header class="site-header">
+  <div class="header-inner">
+    <a href="/" class="brand" aria-label={`${siteData.siteName}, inicio`}>
+      <img src="/img/logo-futbol-libre.webp" alt="" width="96" height="96" class="h-10 w-10 object-contain" />
+      <span>{siteData.siteName}</span>
+    </a>
+    <nav class="desktop-nav" aria-label="Navegación principal">
+      {NAV.map((n) => (
+        <a href={n.href} aria-current={isCurrent(n.href) ? "page" : undefined}>{n.label}</a>
+      ))}
+    </nav>
+    <button id="menu-toggle" class="menu-button" aria-label="Abrir menú" aria-controls="menu-overlay" aria-expanded="false">
+      <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+      </svg>
+    </button>
+  </div>
+</header>
+
+<dialog id="menu-overlay" aria-labelledby="menu-title">
+  <div class="mobile-menu-heading">
+    <span id="menu-title">{siteData.siteName}</span>
+    <button id="menu-close" class="menu-button" aria-label="Cerrar menú">✕</button>
+  </div>
+  <nav aria-label="Navegación móvil">
+    {NAV.map((n) => <a href={n.href} aria-current={isCurrent(n.href) ? "page" : undefined}>{n.label}</a>)}
+  </nav>
+</dialog>
+
+<script>
+  const toggle = document.getElementById("menu-toggle");
+  const overlay = document.getElementById("menu-overlay") as HTMLDialogElement | null;
+  const closeBtn = document.getElementById("menu-close");
+  toggle?.addEventListener("click", () => {
+    overlay?.showModal();
+    toggle.setAttribute("aria-expanded", "true");
+  });
+  const close = () => overlay?.close();
+  closeBtn?.addEventListener("click", close);
+  overlay?.addEventListener("click", (e) => { if (e.target === overlay) close(); });
+  overlay?.addEventListener("close", () => toggle?.setAttribute("aria-expanded", "false"));
+  overlay?.querySelectorAll("a").forEach((a) => a.addEventListener("click", close));
+</script>
+
+<style>
+  .site-header { position: sticky; top: 0; z-index: 40; border-top: 3px solid var(--brand); border-bottom: 1px solid var(--line); background: #ffffffed; backdrop-filter: blur(14px); }
+  .header-inner { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; min-height: 5rem; width: 100%; padding-inline: var(--page-gutter); }
+  .brand { min-width: 0; display: flex; align-items: center; gap: .65rem; color: var(--brand); font-size: clamp(1.1rem, 4vw, 1.4rem); font-weight: 800; letter-spacing: -.045em; line-height: 1.2; }
+  .brand img { flex-shrink: 0; }
+  .brand span { overflow-wrap: anywhere; }
+  .desktop-nav { display: flex; align-items: center; gap: .35rem; }
+  .desktop-nav a { padding: .6rem .8rem; border-radius: .5rem; font-size: .875rem; font-weight: 550; color: #53645a; transition: background .2s, color .2s; }
+  nav a:hover, nav a[aria-current] { background: #edf8f0; color: var(--brand); }
+  .menu-button { flex-shrink: 0; display: inline-grid; place-items: center; width: 2.75rem; height: 2.75rem; border: 1px solid var(--line); border-radius: .5rem; color: var(--brand-dark); background: white; }
+  #menu-toggle { display: none; }
+  dialog { position: fixed; inset: 0; width: min(90%, 24rem); margin: auto; padding: 1.5rem; max-height: calc(100dvh - 2rem); overflow-y: auto; border: 1px solid var(--line); border-radius: 1rem; color: var(--brand-dark); box-shadow: 0 20px 80px #0b281f33; }
+  dialog::backdrop { background: #12281fcc; backdrop-filter: blur(4px); }
+  .mobile-menu-heading { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem; font-weight: 750; font-size: 1.2rem; }
+  dialog nav { display: grid; gap: .5rem; }
+  dialog nav a { border-radius: .5rem; padding: .8rem 1rem; font-weight: 600; }
+  @media (max-width: 767px) { .desktop-nav { display: none; } #menu-toggle { display: grid; } .header-inner { min-height: 4.5rem; } }
+</style>

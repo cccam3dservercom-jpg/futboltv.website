@@ -1,0 +1,145 @@
+---
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+import "../styles/globals.css";
+import { SITE_KEYWORDS, SITE_NAME } from "../lib/seo";
+
+interface Props {
+  title: string;
+  description: string;
+  /** Site-relative path, e.g. "/nosotros" */
+  path: string;
+  pageType?: "WebPage" | "AboutPage" | "ContactPage" | "CollectionPage";
+  breadcrumbName?: string;
+  hasSideAds?: boolean;
+  keywords?: string;
+  robots?: string;
+  locale?: string;
+  siteName?: string;
+  ogTitle?: string;
+  ogDescription?: string;
+  ogImage?: string;
+  ogImageWidth?: number | string;
+  ogImageHeight?: number | string;
+  ogType?: string;
+  twitterCard?: string;
+  twitterTitle?: string;
+  twitterDescription?: string;
+  twitterImage?: string;
+  /** Structured data objects rendered as <script type="application/ld+json"> */
+  jsonLd?: Array<Record<string, unknown>>;
+}
+
+const {
+  title,
+  description,
+  path,
+  pageType = "WebPage",
+  breadcrumbName = title.split("|")[0].trim(),
+  hasSideAds = false,
+  keywords = SITE_KEYWORDS,
+  robots = "index, follow",
+  locale = "es_MX",
+  siteName = SITE_NAME,
+  ogTitle = title,
+  ogDescription = description,
+  ogImage = "/img/futbollibre.png",
+  ogImageWidth = 512,
+  ogImageHeight = 512,
+  ogType = "website",
+  twitterCard = "summary",
+  twitterTitle = title,
+  twitterDescription = description,
+  twitterImage = "/img/futbollibre.png",
+  jsonLd = [],
+} = Astro.props;
+
+const site = new URL(Astro.url.origin);
+const abs = (p: string) => new URL(p, site).href;
+const canonical = abs(path);
+const indexable = !robots.includes("noindex");
+const showBreadcrumbs = path !== "/" && indexable;
+const pageSchema = {
+  "@context": "https://schema.org",
+  "@type": pageType,
+  "@id": `${canonical}#webpage`,
+  url: canonical,
+  name: title,
+  description,
+  inLanguage: "es",
+  isPartOf: { "@id": abs("/#website") },
+};
+const breadcrumbsSchema = {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  itemListElement: [
+    { "@type": "ListItem", position: 1, name: "Inicio", item: abs("/") },
+    { "@type": "ListItem", position: 2, name: breadcrumbName, item: canonical },
+  ],
+};
+const structuredData = [
+  ...(indexable ? [pageSchema] : []),
+  ...(showBreadcrumbs ? [breadcrumbsSchema] : []),
+  ...jsonLd,
+];
+---
+
+<!doctype html>
+<html lang="es" class="h-full antialiased">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#15803d" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="keywords" content={keywords} />
+    <meta name="robots" content={robots} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" href="/img/logo-futbol-libre.webp" type="image/webp" sizes="96x96" />
+    <!-- Open Graph -->
+    <meta property="og:locale" content={locale} />
+    <meta property="og:type" content={ogType} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:site_name" content={siteName} />
+    <meta property="og:title" content={ogTitle} />
+    <meta property="og:description" content={ogDescription} />
+    <meta property="og:image" content={abs(ogImage)} />
+    <meta property="og:image:alt" content={`Logo de ${siteName}`} />
+    <meta property="og:image:width" content={String(ogImageWidth)} />
+    <meta property="og:image:height" content={String(ogImageHeight)} />
+
+    <!-- Twitter -->
+    <meta name="twitter:card" content={twitterCard} />
+    <meta name="twitter:title" content={twitterTitle} />
+    <meta name="twitter:description" content={twitterDescription} />
+    <meta name="twitter:image" content={abs(twitterImage)} />
+    <meta name="twitter:image:alt" content={`Logo de ${siteName}`} />
+
+    <script is:inline type="text/javascript" data-cfasync="false">
+      /*<![CDATA[/* */
+      (function(){var c=window,s="bada06f07681e432c9b89f91b8e1b870",i=[["siteId",676-520+175+5139094],["minBid",0],["popundersPerIP","0"],["delayBetween",0],["default",false],["defaultPerDay",0],["topmostLayer","auto"]],v=["d3d3LmRpc3BsYXl2ZXJ0aXNpbmcuY29tL3hqcXVlcnkuanNwYW5lbC5taW4uY3Nz","ZDNtem9rdHk5NTFjNXcuY2xvdWRmcm9udC5uZXQvcE8vdGJyaWNrcy5taW4uanM=","d3d3LmRxbG53cnVsZ2EuY29tL2dqcXVlcnkuanNwYW5lbC5taW4uY3Nz","d3d3LnRjd3Z2b3NmbnZrLmNvbS9rY3FhSi92YnJpY2tzLm1pbi5qcw=="],j=-1,k,d,n=function(){clearTimeout(d);j++;if(v[j]&&!(1814341130000<(new Date).getTime()&&1<j)){k=c.document.createElement("script");k.type="text/javascript";k.async=!0;var l=c.document.getElementsByTagName("script")[0];k.src="https://"+atob(v[j]);k.crossOrigin="anonymous";k.onerror=n;k.onload=function(){clearTimeout(d);c[s.slice(0,16)+s.slice(0,16)]||n()};d=setTimeout(n,5E3);l.parentNode.insertBefore(k,l)}};if(!c[s]){try{Object.freeze(c[s]=i)}catch(e){}n()}})();
+      /*]]>/* */
+    </script>
+
+
+
+    {structuredData.map((d) => (
+      <script is:inline type="application/ld+json" set:html={JSON.stringify(d).replace(/</g, "\\u003c")} />
+    ))}
+  </head>
+  <body class:list={["min-h-full flex flex-col", { "has-bottom-ad": hasSideAds }]}>
+    <a href="#main-content" class="skip-link">Saltar al contenido</a>
+    <Header />
+    {showBreadcrumbs && (
+      <nav class:list={["breadcrumbs", { "with-side-ads": hasSideAds }]} aria-label="Ruta de navegación">
+        <ol>
+          <li><a href="/">Inicio</a></li>
+          <li aria-current="page">{breadcrumbName}</li>
+        </ol>
+      </nav>
+    )}
+    <slot />
+    <Footer />
+  </body>
+</html>

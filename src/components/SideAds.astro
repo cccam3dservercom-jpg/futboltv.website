@@ -1,0 +1,25 @@
+---
+// Preserve both 160px ad units. Wide screens use reserved rails;
+// smaller screens keep the units in normal page flow without covering content.
+import AdSlot from "./AdSlot.astro";
+---
+
+<div class="side-ads" aria-label="Publicidad">
+  <aside class="ad-rail ad-rail-left" aria-label="Anuncio lateral izquierdo">
+    <AdSlot unit="skyscraper" wrapperClass="my-0" />
+  </aside>
+  <aside class="ad-rail ad-rail-right" aria-label="Anuncio lateral derecho">
+    <AdSlot unit="rect" wrapperClass="my-0" />
+  </aside>
+</div>
+
+<style>
+  .side-ads { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: center; gap: 1rem; margin-block: 1.5rem; }
+  .ad-rail { width: 160px; max-width: 100%; flex-shrink: 0; }
+  @media (min-width: 1280px) {
+    .side-ads { margin: 0; }
+    .ad-rail { position: fixed; top: 6.5rem; max-height: calc(100dvh - 7.5rem); overflow-y: auto; overscroll-behavior: contain; z-index: 20; scrollbar-width: thin; }
+    .ad-rail-left { left: var(--page-gutter); }
+    .ad-rail-right { right: var(--page-gutter); }
+  }
+</style>

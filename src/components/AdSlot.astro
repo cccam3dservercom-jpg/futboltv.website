@@ -1,0 +1,46 @@
+---
+// AdSlot.astro — ad unit wrapper for the site's ad network
+// (rtxt.org). Renders one iframe ad in place, centered.
+//
+// Max 3 ads per page (kept template-by-template).
+//
+// IMPORTANT: the two <script> tags use `is:inline` so Astro leaves them
+// verbatim. The network's loader script reads the global `atOptions` synchronously
+// at load time and inserts its iframe via currentScript/parentNode, so each
+// (set atOptions → load script) pair must stay adjacent and in order — if
+// Astro bundled or hoisted these scripts, every ad on the page would read the
+// last `atOptions` and break.
+
+export type AdUnit = "leaderboard" | "rect" | "mobile" | "skyscraper";
+
+// Keys + iframe sizes from the ad dashboard.
+const UNITS: Record<AdUnit, { key: string; width: number; height: number }> = {
+  leaderboard: { key: "20650ae6a4299b586c6a6989339d25e1", width: 728, height: 90 },
+  rect: { key: "6984057d81954936926a608f229129fe", width: 160, height: 300 },
+  mobile: { key: "6b8a3736ffd7228c01c30724ee1789ad", width: 320, height: 50 },
+  skyscraper: { key: "003bff23e6d26773792326b67473d87f", width: 160, height: 600 },
+};
+
+interface Props {
+  unit: AdUnit;
+  wrapperClass?: string;
+}
+
+const { unit, wrapperClass = "my-6" } = Astro.props;
+const ad = UNITS[unit];
+const invokeSrc = `https://rtxt.org/22/${ad.key}`;
+// Mirrors the dashboard snippet exactly (single-quoted atOptions object).
+const opts = `atOptions = { 'key': '${ad.key}', 'format': 'iframe', 'height': ${ad.height}, 'width': ${ad.width}, 'params': {} };`;
+---
+
+<!-- Reserve the ad's exact footprint so the layout doesn't shift when the
+     iframe loads; clips on tiny screens instead of causing horizontal scroll. -->
+<div class={wrapperClass}>
+  <div
+    class="mx-auto overflow-hidden"
+    style={`width: ${ad.width}px; height: ${ad.height}px; max-width: 100%;`}
+  >
+    <script is:inline set:html={opts} />
+    <script is:inline src={invokeSrc}></script>
+  </div>
+</div>

@@ -1,0 +1,59 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { pageMeta } from "../lib/seo";
+
+const meta = pageMeta({
+  title: "DMCA / Aviso de Derechos de Autor | Fútbol Libre TV",
+  description:
+    "Aviso DMCA y de derechos de autor de Fútbol Libre TV. Cómo reportar una infracción de derechos de autor.",
+  path: "/dmca",
+  keywords: "dmca, derechos de autor, copyright, infracción, fútbol libre",
+});
+---
+
+<BaseLayout
+  title={meta.title}
+  description={meta.description}
+  path={meta.path}
+  keywords={meta.keywords}
+>
+  <main id="main-content" class="page-shell flex-1">
+    <h1 class="mt-3 mb-5 text-center text-4xl font-bold text-emerald-800">
+      Aviso de Derechos de Autor (DMCA)
+    </h1>
+    <p class="mb-4 text-gray-600">
+      <strong>Fútbol Libre TV</strong> respeta los derechos de propiedad
+      intelectual de terceros y cumple con la <strong>Digital Millennium
+      Copyright Act (DMCA)</strong>. Este sitio no aloja, transmite ni almacena
+      ningún archivo de video en sus servidores. Todo el contenido incrustado
+      proviene de fuentes de terceros disponibles públicamente en internet.
+    </p>
+
+    <h2 class="mb-3 mt-6 text-2xl font-semibold text-emerald-800">
+      Cómo reportar una infracción
+    </h2>
+    <p class="mb-4 text-gray-600">
+      Si crees que algún contenido enlazado o incrustado infringe tus derechos
+      de autor, envíanos una notificación por escrito a{" "}
+      <strong>dmca@futbol-libre.com</strong> con la siguiente información:
+    </p>
+    <ul class="mb-6 list-disc pl-6 text-gray-700">
+      <li>Identificación de la obra protegida por derechos de autor.</li>
+      <li>La URL exacta del contenido que consideras infractor.</li>
+      <li>Tu información de contacto (nombre, correo y teléfono).</li>
+      <li>Declaración de buena fe de que el uso no está autorizado.</li>
+      <li>Declaración de que la información es precisa, bajo pena de perjurio.</li>
+    </ul>
+
+    <p class="mb-4 text-gray-600">
+      Revisaremos la solicitud y, de ser procedente, retiraremos el enlace o la
+      incrustación del contenido en un plazo razonable.
+    </p>
+
+    <section class="content-panel">
+      <h2 class="mb-4 text-2xl font-semibold text-emerald-800">Identificar la página a la que se refiere el reporte</h2>
+      <p class="mb-4 text-gray-600">Incluye la dirección de la página del canal y el nombre del contenido que observaste. Si accediste desde la agenda, indica también el nombre del encuentro, la fecha, la hora y la opción de reproducción seleccionada. Un mismo evento puede tener varias fuentes y estos detalles permiten localizar el enlace concreto al que se refiere la notificación.</p>
+      <p class="text-gray-600">Si se trata de una consulta general o de un error de reproducción, puedes utilizar la <a href="/contacto" class="text-green-700 underline">página de contacto</a>. Los detalles sobre el uso del sitio están disponibles en los <a href="/terminos-y-condiciones" class="text-green-700 underline">términos y condiciones</a>.</p>
+    </section>
+  </main>
+</BaseLayout>

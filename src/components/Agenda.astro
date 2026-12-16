@@ -1,0 +1,267 @@
+---
+// Agenda de partidos — fetched client-side from /api/agenda.
+---
+
+<section aria-label="Agenda de partidos">
+  <div class="filter-bar">
+    <label class="search-field">
+      <span class="sr-only">Buscar partido</span>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg>
+      <input id="ag-search" type="search" placeholder="Buscar equipo o evento…" />
+    </label>
+    <label for="ag-filter" class="sr-only">Filtrar por categoría</label>
+    <select id="ag-filter"><option value="todos">Todas las categorías</option></select>
+  </div>
+  <p class="agenda-note">Los horarios se muestran en tu hora local. Selecciona un evento para ver sus opciones.</p>
+
+  <!-- agenda list (populated client-side) -->
+  <ul id="ag-list" class="agenda-list" aria-busy="true">
+    <li class="agenda-loading"><span class="loading-ring" aria-hidden="true"></span><span role="status">Cargando agenda de partidos…</span></li>
+  </ul>
+  <noscript><p class="p-4 text-gray-600">Activa JavaScript para cargar la agenda de partidos. También puedes explorar los <a href="/#canales" class="text-green-700 underline">canales deportivos</a>.</p></noscript>
+</section>
+
+<style>
+  .event-dialog { position: fixed; inset: 0; width: min(1200px, calc(100% - 2rem)); max-height: calc(100dvh - 2rem); margin: auto; overflow-y: auto; border: 0; padding: 0; background: #111827; color: white; overscroll-behavior: contain; }
+  .event-dialog::backdrop { background: #000c; }
+  .agenda-note { margin: -.25rem 0 1rem; color: #6b7b70; font-size: .8125rem; }
+  .agenda-list { min-height: 18rem; border-block: 1px solid var(--line); overflow: hidden; }
+  .agenda-loading { display: flex; min-height: 18rem; flex-direction: column; align-items: center; justify-content: center; gap: 1rem; font-size: .875rem; color: #64756a; background: linear-gradient(180deg, white, #f8fbf9); }
+  .loading-ring { width: 1.75rem; height: 1.75rem; border: 2px solid #dcece1; border-top-color: #15803d; border-radius: 50%; animation: agenda-spin 1s linear infinite; }
+  @keyframes agenda-spin { to { transform: rotate(360deg); } }
+  :global(.ag-toggle) { gap: .75rem; padding: 1rem .85rem; font-size: .875rem; }
+  :global(.ag-toggle:hover), :global(.ag-toggle[aria-expanded="true"]) { color: #065f46; background: #edf8f0; }
+  :global(.ag-toggle time) { flex-shrink: 0; width: 3.4rem; padding: .35rem .25rem; border-radius: .35rem; color: #15803d; background: #edf7f0; font-family: var(--font-mono); font-size: .8125rem; }
+  :global(.ag-toggle > span:first-child) { min-width: 0; align-items: flex-start; }
+  :global(.ag-toggle > span:last-child) { flex-shrink: 0; }
+  :global(.ag-toggle .ag-event-title) { min-width: 0; overflow-wrap: anywhere; }
+  :global(.ag-play) { text-align: left; overflow-wrap: anywhere; }
+  :global(.ag-stream-link) { display: inline-flex; align-items: center; min-height: 2.75rem; padding-inline: .5rem; flex-shrink: 0; }
+  :global(.ag-toggle img) { flex-shrink: 0; width: 1.25rem; height: 1.25rem; border-radius: .15rem; }
+  :global(.ag-play) { min-height: 2.75rem; }
+  :global(.ag-empty) { padding: 2rem 1rem; text-align: center; color: #64756a; }
+</style>
+
+<!-- player modal -->
+<dialog id="ag-modal" class="event-dialog" aria-labelledby="ag-modal-title">
+  <div class="bg-gray-900 p-3">
+    <div class="mb-2 flex items-center justify-between px-1 text-white">
+      <span id="ag-modal-title" class="min-w-0 break-words font-bold"></span>
+      <button id="ag-modal-close" class="min-h-11 shrink-0 rounded bg-gray-700 px-3 py-2 text-sm">
+        ✕ Cerrar
+      </button>
+    </div>
+    <iframe
+      id="ag-modal-frame"
+      title="Reproductor del evento"
+      class="aspect-video w-full rounded bg-black"
+      allowfullscreen
+      allow="autoplay; encrypted-media; picture-in-picture"
+    ></iframe>
+    <div class="mt-2 text-center">
+      <button
+        id="ag-modal-reload"
+        class="rounded-full bg-green-700 px-5 py-2 font-bold text-white transition-colors hover:bg-green-800"
+      >
+        ↻ Recargar
+      </button>
+    </div>
+  </div>
+</dialog>
+
+<script>
+  type Embed = { name: string; lang: string | null; iframe: string };
+  type AgendaEvent = {
+    id: number;
+    time: string;
+    title: string;
+    date: string;
+    sport: string;
+    flag: string;
+    embeds: Embed[];
+  };
+
+  let events: AgendaEvent[] = [];
+  let q = "";
+  let cat = "todos";
+  let expanded: number | null = null;
+
+  const listEl = document.getElementById("ag-list");
+  const searchEl = document.getElementById("ag-search") as HTMLInputElement | null;
+  const filterEl = document.getElementById("ag-filter") as HTMLSelectElement | null;
+  const modal = document.getElementById("ag-modal") as HTMLDialogElement | null;
+  const modalTitle = document.getElementById("ag-modal-title");
+  const modalFrame = document.getElementById("ag-modal-frame") as HTMLIFrameElement | null;
+  const modalClose = document.getElementById("ag-modal-close");
+  const modalReload = document.getElementById("ag-modal-reload");
+
+  // Escape external (API) data before injecting into HTML.
+  const esc = (s: string) =>
+    String(s).replace(/[&<>"']/g, (c) =>
+      (
+        {
+          "&": "&amp;",
+          "<": "&lt;",
+          ">": "&gt;",
+          '"': "&quot;",
+          "'": "&#39;",
+        } as Record<string, string>
+      )[c],
+    );
+
+  // Streams play inside the /reproducir "middle" page (fullscreen iframe +
+  // popunder ad) instead of being embedded directly, so every view hits the ad.
+  const playerUrl = (iframe: string) =>
+    "/reproducir?url=" + encodeURIComponent(iframe);
+
+  function toLocalTime(hhmmss: string): string {
+    if (!hhmmss) return "";
+    try {
+      const [h, m] = hhmmss.split(":").map(Number);
+      const d = new Date();
+      d.setUTCHours(h, m, 0, 0);
+      return d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    } catch {
+      return hhmmss.slice(0, 5);
+    }
+  }
+
+  function populateFilter() {
+    const cats = [...new Set(events.map((e) => e.sport.toLowerCase()))];
+    filterEl!.innerHTML =
+      '<option value="todos">Todas las categorías</option>' +
+      cats.map((c) => `<option value="${esc(c)}">${esc(c)}</option>`).join("");
+  }
+
+  function filtered(): AgendaEvent[] {
+    return events.filter((e) => {
+      const okCat = cat === "todos" || e.sport.toLowerCase() === cat;
+      const okQ = e.title.toLowerCase().includes(q.toLowerCase());
+      return okCat && okQ;
+    });
+  }
+
+  function embedsHtml(ev: AgendaEvent): string {
+    if (ev.embeds.length === 0) {
+      return '<ul class="mb-1 ml-8 border-l-2 border-green-200 pl-3"><li class="py-1.5 text-xs text-gray-500">Sin enlaces disponibles.</li></ul>';
+    }
+    return `<ul class="mb-1 ml-8 border-l-2 border-green-200 pl-3">${ev.embeds
+      .map(
+        (emb, i) => `<li class="flex items-center justify-between gap-2 py-1.5">
+            <button data-play="${ev.id}" data-index="${i}" class="ag-play flex items-center gap-1.5 text-sm text-gray-700 transition-colors hover:text-green-700">
+              <span class="text-green-700">▶</span>
+              ${esc(emb.name)}
+              ${
+                emb.lang
+                  ? `<span class="rounded bg-gray-200 px-1.5 py-0.5 text-xs text-gray-600">${esc(emb.lang)}</span>`
+                  : ""
+              }
+            </button>
+            <a href="${esc(playerUrl(emb.iframe))}" target="_blank" rel="noopener noreferrer" aria-label="Abrir ${esc(emb.name)} en una pestaña nueva" class="ag-stream-link text-sm text-gray-500 hover:text-green-700">Abrir</a>
+          </li>`,
+      )
+      .join("")}</ul>`;
+  }
+
+  function render() {
+    const list = filtered();
+    if (list.length === 0) {
+      listEl!.innerHTML =
+        '<li class="ag-empty">No hay eventos para esta búsqueda. Prueba otro equipo o categoría.</li>';
+      return;
+    }
+    listEl!.innerHTML = list
+      .map((ev) => {
+        const isOpen = expanded === ev.id;
+        return `<li data-id="${ev.id}" class="border-b border-gray-200 last:border-0">
+          <button aria-expanded="${isOpen}" class="ag-toggle flex w-full items-center justify-between text-left text-gray-900 transition-colors">
+            <span class="flex items-center gap-2">
+              <time class="w-12 text-center font-bold">${toLocalTime(ev.time)}</time>
+              ${ev.flag ? `<img src="${esc(ev.flag)}" alt="" class="h-6 w-6 object-cover" />` : ""}
+              <span class="ag-event-title ml-1 font-semibold">${esc(ev.title)}</span>
+            </span>
+            <span class="ml-3 text-xs text-gray-500">${isOpen ? "▴" : "▾"}</span>
+          </button>
+          ${isOpen ? embedsHtml(ev) : ""}
+        </li>`;
+      })
+      .join("");
+  }
+
+  // Event delegation: row toggle + play buttons.
+  listEl?.addEventListener("click", (e) => {
+    const target = e.target as HTMLElement;
+    const toggleBtn = target.closest<HTMLButtonElement>(".ag-toggle");
+    if (toggleBtn) {
+      const id = Number(toggleBtn.closest<HTMLElement>("li")?.dataset.id);
+      expanded = expanded === id ? null : id;
+      render();
+      return;
+    }
+    const playBtn = target.closest<HTMLButtonElement>(".ag-play");
+    if (playBtn) {
+      const id = Number(playBtn.dataset.play);
+      const idx = Number(playBtn.dataset.index);
+      const ev = events.find((x) => x.id === id);
+      const emb = ev?.embeds[idx];
+      if (emb) openModal(emb);
+    }
+  });
+
+  function openModal(emb: Embed) {
+    modalTitle!.textContent = emb.name;
+    // Play through the /reproducir page so the popunder ad fires on load.
+    if (modalFrame) {
+      modalFrame.src = playerUrl(emb.iframe);
+      modalFrame.title = `${emb.name} en vivo`;
+    }
+    modal?.showModal();
+  }
+
+  function closeModal() {
+    modal?.close();
+  }
+
+  modal?.addEventListener("close", () => {
+    if (modalFrame) modalFrame.removeAttribute("src");
+  });
+  modalClose?.addEventListener("click", closeModal);
+  modal?.addEventListener("click", (e) => {
+    if (e.target === modal) closeModal();
+  });
+  modalReload?.addEventListener("click", () => {
+    // force the iframe to reload by re-assigning src
+    if (modalFrame) modalFrame.src = modalFrame.src;
+  });
+
+  searchEl?.addEventListener("input", (e) => {
+    q = (e.target as HTMLInputElement).value;
+    render();
+  });
+  filterEl?.addEventListener("change", (e) => {
+    cat = (e.target as HTMLSelectElement).value;
+    render();
+  });
+
+  // Load agenda from the API.
+  fetch("/api/agenda")
+    .then((r) => {
+      if (!r.ok) throw new Error("Agenda unavailable");
+      return r.json();
+    })
+    .then((d: { events?: AgendaEvent[] }) => {
+      if (d.events) {
+        events = d.events;
+        populateFilter();
+        render();
+      } else {
+        listEl!.innerHTML =
+          '<li class="p-4 text-center text-gray-500">No se pudo cargar la agenda. Intenta de nuevo.</li>';
+      }
+    })
+    .catch(() => {
+      listEl!.innerHTML =
+        '<li class="ag-empty">No se pudo cargar la agenda. Intenta de nuevo más tarde o explora los <a href="/#canales" class="text-green-700 underline">canales deportivos</a>.</li>';
+    })
+    .finally(() => listEl?.setAttribute("aria-busy", "false"));
+</script>

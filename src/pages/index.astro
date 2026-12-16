@@ -1,0 +1,326 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Agenda from "../components/Agenda.astro";
+import AndroidAppButton from "../components/AndroidAppButton.astro";
+import AdSlot from "../components/AdSlot.astro";
+import BottomAd from "../components/BottomAd.astro";
+import ChannelsSection from "../components/ChannelsSection.astro";
+import SideAds from "../components/SideAds.astro";
+import SocialButtons from "../components/SocialButtons.astro";
+import HomeIntro from "../content/home-intro.md";
+import HomeArticle from "../content/home-article.md";
+import { CHANNELS } from "../lib/channels";
+import siteData from "../data/site.json";
+
+const siteSchema = {
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "@id": new URL("/#website", Astro.url.origin).href,
+  name: siteData.siteSchema.name,
+  url: new URL(siteData.siteSchema.url, Astro.url.origin).href,
+  description: siteData.siteSchema.description,
+  inLanguage: siteData.siteSchema.inLanguage,
+};
+
+const orgSchema = {
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  "@id": new URL("/#organization", Astro.url.origin).href,
+  name: siteData.orgSchema.name,
+  url: new URL(siteData.orgSchema.url, Astro.url.origin).href,
+  logo: new URL(siteData.orgSchema.logo, Astro.url.origin).href,
+  sameAs: siteData.orgSchema.sameAs ?? [],
+};
+
+// FAQ entries from site.json — rendered as native <details> and as FAQPage structured data.
+const FAQS = siteData.faqs ?? [];
+
+const faqSchema = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  mainEntity: FAQS.map((f) => ({
+    "@type": "Question",
+    name: f.q,
+    acceptedAnswer: { "@type": "Answer", text: f.a },
+  })),
+};
+
+// Leagues of Spanish-speaking countries — rendered as keyword-rich internal
+// links to /deportes (SEO: league names are high-value keywords).
+const LEAGUES = [
+  { country: "🇲🇽 México", league: "Liga MX" },
+  { country: "🇲🇽 México", league: "Liga MX Femenil" },
+  { country: "🇪🇸 España", league: "LaLiga" },
+  { country: "🇦🇷 Argentina", league: "Liga Profesional" },
+  { country: "🇨🇴 Colombia", league: "Liga BetPlay" },
+  { country: "🇨🇱 Chile", league: "Primera División de Chile" },
+  { country: "🇵🇪 Perú", league: "Liga 1" },
+  { country: "🇪🇨 Ecuador", league: "LigaPro Serie A" },
+  { country: "🇺🇾 Uruguay", league: "Primera División de Uruguay" },
+  { country: "🇵🇾 Paraguay", league: "Primera División de Paraguay" },
+  { country: "🇧🇴 Bolivia", league: "División Profesional" },
+  { country: "🇻🇪 Venezuela", league: "Liga FUTVE" },
+];
+
+// ItemList of the TV channel pages (structured data for the channels section).
+const channelsSchema = {
+  "@context": "https://schema.org",
+  "@type": "ItemList",
+  name: "Canales deportivos en vivo",
+  itemListElement: CHANNELS.map((c, i) => ({
+    "@type": "ListItem",
+    position: i + 1,
+    name: `${c.name} en vivo`,
+    url: new URL(`/en-vivo/${c.slug}`, Astro.url.origin).href,
+  })),
+};
+---
+
+<BaseLayout
+  title={siteData.title}
+  description={siteData.description}
+  path="/"
+  hasSideAds
+  pageType="CollectionPage"
+  keywords={siteData.keywords}
+  robots={siteData.robots}
+  locale={siteData.locale}
+  siteName={siteData.siteName}
+  ogTitle={siteData.og?.title}
+  ogDescription={siteData.og?.description}
+  ogImage={siteData.og?.image}
+  ogImageWidth={siteData.og?.imageWidth}
+  ogImageHeight={siteData.og?.imageHeight}
+  ogType={siteData.og?.type}
+  twitterCard={siteData.twitter?.card}
+  twitterTitle={siteData.twitter?.title}
+  twitterDescription={siteData.twitter?.description}
+  twitterImage={siteData.twitter?.image}
+  jsonLd={[siteSchema, orgSchema, channelsSchema, faqSchema]}
+>
+  <main id="main-content" class="home-page page-shell with-side-ads flex-1">
+    <section class="home-hero" aria-label="Fútbol y deportes en vivo">
+      <div class="hero-copy">
+        <div class="home-intro"><HomeIntro /></div>
+        <div class="hero-actions">
+          <a href="#agenda" class="button-primary">Ver agenda de partidos</a>
+          <a href="#canales" class="button-secondary">Explorar canales</a>
+        </div>
+      </div>
+      <nav class="hero-directory" aria-label="Explorar Fútbol Libre">
+        <a href="/#agenda">
+          <span class="directory-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 11h18m-14 4h3m4 0h3"/></svg></span>
+          <span><strong>Agenda de partidos</strong><small>Encuentros y horarios en tu hora local</small></span>
+        </a>
+        <a href="/#canales">
+          <span class="directory-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="6" width="18" height="14" rx="2"/><path d="m8 2 4 4 4-4M9 23h6"/></svg></span>
+          <span><strong>Canales en vivo</strong><small>ESPN, FOX Sports y TUDN</small></span>
+        </a>
+        <a href="/deportes">
+          <span class="directory-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="9"/><path d="m12 8 4 3-1.5 5h-5L8 11l4-3ZM12 3v5m8 1-4 2m1 9-2.5-4m-7.5 4 2.5-4M4 9l4 2"/></svg></span>
+          <span><strong>Todos los deportes</strong><small>Explora las distintas disciplinas</small></span>
+        </a>
+      </nav>
+    </section>
+
+    <AdSlot unit="leaderboard" wrapperClass="my-6 hidden md:block" />
+
+    <!-- Agenda — live schedule from agenda18.com API -->
+    <section id="agenda" class="agenda-panel">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">No te pierdas el encuentro</p>
+          <h2>Agenda de Partidos</h2>
+          <p>Encuentra tu equipo y elige cómo seguir el partido.</p>
+        </div>
+        <span class="section-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 11h18m-14 4h3m4 0h3m-10 3h3"/></svg>
+        </span>
+      </div>
+      <AndroidAppButton />
+      <Agenda />
+    </section>
+
+    <!-- Keep in-flow ads below the agenda on smaller screens. -->
+    <SideAds />
+    <SocialButtons />
+
+    <!-- Channels -->
+    <section id="canales" class="channels-panel">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">Tu deporte, tu canal</p>
+          <h2>Canales Deportivos México</h2>
+          <p>Elige una señal y disfruta la programación en directo.</p>
+        </div>
+        <span class="channel-count">{CHANNELS.length} canales</span>
+      </div>
+      <ChannelsSection />
+    </section>
+
+    <!-- ===== SEO content from Markdown ===== -->
+    <article class="article-content content-panel">
+      <HomeArticle />
+    </article>
+
+    <section class="content-panel">
+      <h2 class="mb-3 text-2xl font-semibold text-emerald-800">
+        ¿Cómo ver los partidos en vivo?
+      </h2>
+      <ol class="mb-4 list-decimal pl-6 text-gray-700">
+        <li class="mb-1">
+          Abre la sección <strong>Agenda de Partidos</strong> al inicio de la
+          página.
+        </li>
+        <li class="mb-1">
+          Busca el partido de tu equipo o filtra por deporte y categoría.
+        </li>
+        <li class="mb-1">
+          Toca el partido, elige un canal o reproductor y dale play. ¡Listo para
+          disfrutar en HD!
+        </li>
+      </ol>
+      <p class="text-gray-600">
+        Si un reproductor falla, usa el botón <strong>Recargar</strong> o prueba
+        con otro canal del mismo partido.
+      </p>
+    </section>
+
+    <section class="content-panel">
+      <h2 class="mb-3 text-2xl font-semibold text-emerald-800">
+        Canales deportivos en vivo
+      </h2>
+      <p class="mb-4 text-gray-600">
+        Además de los partidos de la agenda, puedes sintonizar canales
+        deportivos de México las 24 horas:
+      </p>
+      <ul class="mb-4 grid list-none grid-cols-1 gap-2 sm:grid-cols-2">
+        {CHANNELS.map((c) => (
+          <li>
+            <a
+              href={`/en-vivo/${c.slug}`}
+              class="text-gray-700 transition-colors hover:text-green-700"
+            >
+              <span class="text-green-700">▶</span> {c.name} en vivo
+            </a>
+          </li>
+        ))}
+      </ul>
+      <p class="text-gray-600">
+        Elige tu canal favorito para ver fútbol, deportes y programas de análisis
+        en directo.
+      </p>
+    </section>
+
+    <section class="content-panel">
+      <h2 class="mb-3 text-2xl font-semibold text-emerald-800">
+        Ligas de fútbol en español en vivo
+      </h2>
+      <p class="mb-4 text-gray-600">
+        Sigue el <strong>fútbol en español</strong> de todos los países
+        hispanohablantes: de México a Argentina, pasando por España, Colombia,
+        Chile, Perú, Ecuador y el resto de Latinoamérica. Estas son las
+        principales ligas que puedes ver en vivo por internet:
+      </p>
+      <ul class="mb-4 grid list-none grid-cols-1 gap-2 sm:grid-cols-2">
+        {LEAGUES.map((l) => (
+          <li class="rounded-lg border border-gray-200 bg-white p-3">
+            <a
+              href="/deportes"
+              class="font-semibold text-green-700 transition-colors hover:text-green-800 hover:underline"
+            >
+              {l.league}
+            </a>
+            <span class="block text-sm text-gray-600">{l.country}</span>
+          </li>
+        ))}
+      </ul>
+      <p class="text-gray-600">
+        Todas las transmisiones son <strong>gratis</strong>, con calidad según la fuente disponible.
+      </p>
+    </section>
+
+    <section id="faq" class="content-panel">
+      <h2 class="mb-3 text-2xl font-semibold text-emerald-800">
+        Preguntas frecuentes
+      </h2>
+      {FAQS.map((f) => (
+        <details class="mb-3 rounded-lg border border-gray-200 bg-white p-4 shadow-[0_2px_4px_rgba(0,0,0,0.05)]">
+          <summary class="cursor-pointer select-none font-semibold text-gray-800">
+            {f.q}
+          </summary>
+          <p class="mt-2 text-gray-600">{f.a}</p>
+        </details>
+      ))}
+    </section>
+  </main>
+
+  <!-- Mobile bottom banner -->
+  <BottomAd />
+</BaseLayout>
+
+<style>
+  .home-hero { display: grid; grid-template-columns: minmax(0, 1.8fr) minmax(260px, 1fr); align-items: center; gap: clamp(2rem, 5vw, 5rem); padding-block: clamp(1.5rem, 4vw, 3.5rem); border-bottom: 1px solid var(--line); }
+  .hero-copy { min-width: 0; max-width: 68ch; }
+  :global(.home-intro h1) { margin: 0 0 1.1rem; font-size: clamp(2.25rem, 4.4vw, 4.5rem); line-height: 1.05; font-weight: 750; letter-spacing: -.055em; color: #123e2b; }
+  :global(.home-intro p) { font-size: clamp(1rem, 1.25vw, 1.125rem); line-height: 1.8; color: #58685f; }
+  :global(.home-intro a) { color: #15803d; text-decoration: underline; text-underline-offset: 3px; }
+  .hero-actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1.5rem; }
+  .hero-directory { padding-left: clamp(1.5rem, 3vw, 3rem); border-left: 1px solid var(--line); }
+  .hero-directory a { display: flex; align-items: center; gap: 1rem; padding-block: 1.1rem; color: #203b2d; }
+  .hero-directory a + a { border-top: 1px solid var(--line); }
+  .hero-directory strong { display: block; font-size: .9375rem; font-weight: 650; }
+  .hero-directory small { display: block; margin-top: .2rem; color: #68786e; font-size: .8125rem; line-height: 1.6; }
+  .hero-directory a:hover strong { color: #15803d; text-decoration: underline; text-underline-offset: .25rem; }
+  .directory-icon { flex: 0 0 1.5rem; color: #15803d; }
+  .directory-icon svg { width: 1.5rem; height: 1.5rem; }
+  .agenda-panel { padding-block: 1.5rem; border-top: 1px solid var(--line); background: white; }
+  .agenda-panel .eyebrow, .channels-panel .eyebrow { margin-bottom: .35rem; }
+  .channels-panel { margin-top: 2.5rem; }
+  .channel-count { padding: .35rem .7rem; border: 1px solid var(--line); border-radius: 2rem; color: #526b59; background: white; font-size: .875rem; }
+  @media (max-width: 767px) {
+    .home-hero { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; padding-block: 1.25rem 1.75rem; }
+    .hero-directory { border-left: 0; border-top: 1px solid var(--line); padding: .25rem 0 0; }
+    .hero-directory a { padding-block: .9rem; }
+    .hero-directory small { font-size: .875rem; }
+    .hero-actions > a { flex: 1 1 auto; }
+  }
+
+  :global(.article-content h2) {
+    font-size: 1.5rem;
+    line-height: 2rem;
+    font-weight: 600;
+    color: #065f46; /* emerald-800 */
+    margin-top: 2rem;
+    margin-bottom: 0.75rem;
+  }
+  :global(.article-content h2:first-child) {
+    margin-top: 0;
+  }
+  :global(.article-content p) {
+    margin-bottom: 1rem;
+    color: #4b5563; /* gray-600 */
+    line-height: 1.625;
+  }
+  :global(.article-content strong) {
+    font-weight: 700;
+    color: #1f2937; /* gray-800 */
+  }
+  :global(.article-content a) {
+    color: #15803d; /* green-700 */
+    text-decoration: underline;
+  }
+  :global(.article-content a:hover) {
+    color: #166534; /* green-800 */
+  }
+  :global(.article-content ul) {
+    margin-bottom: 1rem;
+    padding-left: 1.5rem;
+    list-style-type: disc;
+    color: #374151; /* gray-700 */
+  }
+  :global(.article-content li) {
+    margin-bottom: 0.25rem;
+  }
+</style>
+

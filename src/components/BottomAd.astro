@@ -1,0 +1,29 @@
+---
+// BottomAd.astro — 320×50 mobile banner fixed to the bottom of the screen.
+// Shown only below 768px (md:hidden); desktop uses SideAds instead.
+// The ✕ button removes the whole bar so it never permanently blocks content.
+import AdSlot from "./AdSlot.astro";
+---
+
+<div
+  id="ad-bottom-banner"
+  class="bottom-ad fixed inset-x-0 bottom-0 z-30 bg-white/95 shadow-[0_-2px_10px_rgba(0,0,0,0.12)] md:hidden"
+>
+  <div class="banner-inner">
+    <button
+      type="button"
+      aria-label="Cerrar anuncio"
+      onclick="document.getElementById('ad-bottom-banner').remove()"
+      class="banner-close"
+    >
+      ✕
+    </button>
+    <AdSlot unit="mobile" wrapperClass="my-0" />
+  </div>
+</div>
+
+<style>
+  .bottom-ad { padding-bottom: env(safe-area-inset-bottom); }
+  .banner-inner { position: relative; width: min(320px, 100%); margin-inline: auto; padding-block: .25rem; }
+  .banner-close { position: absolute; right: 0; top: -2rem; z-index: 10; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 50%; border: 3px solid white; background: #1f2937; color: white; }
+</style>

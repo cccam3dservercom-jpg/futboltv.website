@@ -1,0 +1,90 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import AdSlot from "../components/AdSlot.astro";
+import BottomAd from "../components/BottomAd.astro";
+import SideAds from "../components/SideAds.astro";
+import SocialButtons from "../components/SocialButtons.astro";
+import { pageMeta } from "../lib/seo";
+
+const meta = pageMeta({
+  title: "Deportes en vivo | Fútbol Libre TV",
+  description:
+    "Ver deportes en vivo por internet: fútbol, Liga MX, baloncesto NBA, béisbol MLB, NFL, tenis y más en calidad HD en Fútbol Libre TV.",
+  path: "/deportes",
+  keywords:
+    "deportes en vivo, fútbol en vivo, baloncesto, béisbol, NFL, tenis, deportes por internet",
+});
+
+const SPORTS = [
+  { name: "Fútbol", emoji: "⚽", detail: "Liga MX, Copa Libertadores, Champions League, LaLiga, Premier League y más.", channel: "tudn-mx" },
+  { name: "Baloncesto", emoji: "🏀", detail: "NBA con análisis y entrevistas exclusivas.", channel: "espn-1" },
+  { name: "Béisbol", emoji: "⚾", detail: "MLB y la Serie del Caribe.", channel: "fox-sports-1" },
+  { name: "NFL", emoji: "🏈", detail: "Toda la temporada de la NFL.", channel: "espn-2" },
+  { name: "Boxeo y UFC", emoji: "🥊", detail: "Las mejores veladas de boxeo y artes marciales mixtas.", channel: "fox-sports-3" },
+  { name: "Tenis", emoji: "🎾", detail: "Torneos internacionales de tenis.", channel: "espn-3" },
+];
+---
+
+<BaseLayout
+  title={meta.title}
+  description={meta.description}
+  path={meta.path}
+  hasSideAds
+  pageType="CollectionPage"
+  keywords={meta.keywords}
+>
+  <main id="main-content" class="page-shell with-side-ads flex-1">
+    <h1 class="mt-3 mb-5 text-center text-4xl font-bold text-emerald-800">
+      Deportes en Vivo
+    </h1>
+    <p class="mb-6 text-lg text-gray-600">
+      Elige un deporte para ver los mejores canales en vivo por internet, en
+      calidad HD.
+    </p>
+
+    <!-- 160px ads: fixed sides on desktop; near the top on phones so they get
+         an impression as soon as the page loads -->
+    <SideAds />
+
+    <!-- Ad: leaderboard above the sports grid (hidden on phones) -->
+    <AdSlot unit="leaderboard" wrapperClass="my-6 hidden md:block" />
+
+    <div class="sports-grid">
+      {SPORTS.map((s) => (
+        <a
+          href={`/en-vivo/${s.channel}`}
+          class="sports-card rounded-2xl bg-white p-6 shadow-[0_10px_15px_rgba(0,0,0,0.1)] transition-transform duration-300 hover:scale-105"
+        >
+          <div class="mb-2 text-4xl">{s.emoji}</div>
+          <h2 class="mb-1 text-xl font-bold text-gray-800">{s.name}</h2>
+          <p class="text-gray-600">{s.detail}</p>
+          <span class="mt-3 inline-block rounded-full bg-green-700 px-4 py-1.5 text-sm font-bold text-white">
+            Ver en vivo
+          </span>
+        </a>
+      ))}
+    </div>
+
+    <!-- Join our community -->
+    <SocialButtons />
+
+    <section class="content-panel">
+      <h2 class="mb-4 text-2xl font-semibold text-emerald-800">Encuentra el deporte que quieres seguir</h2>
+      <div class="editorial-columns">
+        <div>
+          <h3 class="mb-2 text-lg font-semibold">Para un partido o evento concreto</h3>
+          <p class="mb-4 text-gray-600">Abre la <a href="/#agenda" class="text-green-700 underline">agenda de partidos</a> y busca el equipo o el nombre del evento. El filtro de categorías te permite centrar la búsqueda en una disciplina. Al seleccionar un encuentro, aparecen las opciones de reproducción disponibles para ese evento.</p>
+          <p class="text-gray-600">Los horarios de la agenda se muestran en la hora local de tu dispositivo. Si viajas o cambias de zona horaria, comprueba que la configuración de fecha y hora sea correcta antes de consultar el inicio de un partido.</p>
+        </div>
+        <div>
+          <h3 class="mb-2 text-lg font-semibold">Para explorar la programación de un canal</h3>
+          <p class="mb-4 text-gray-600">Las categorías de esta página te llevan a señales relacionadas con cada deporte. También puedes abrir el <a href="/#canales" class="text-green-700 underline">directorio completo de canales</a> y buscar por nombre. La señal elegida puede emitir otros programas cuando no hay un evento en directo.</p>
+          <p class="text-gray-600">La programación depende de cada canal y de la fuente disponible. Consulta las opciones del encuentro en la agenda en lugar de asumir que una señal transmite todos los partidos de una liga. Si un enlace falla, prueba otra opción del mismo evento o <a href="/contacto" class="text-green-700 underline">reporta el problema</a>.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Mobile bottom banner -->
+  <BottomAd />
+</BaseLayout>

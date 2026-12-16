@@ -1,0 +1,59 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { pageMeta } from "../lib/seo";
+
+const meta = pageMeta({
+  title: "Términos y Condiciones | Fútbol Libre TV",
+  description:
+    "Términos y condiciones de uso de Fútbol Libre TV. Requisitos de uso del servicio, responsabilidades y propiedad intelectual.",
+  path: "/terminos-y-condiciones",
+  keywords: "términos y condiciones, uso del servicio, responsabilidad, fútbol libre",
+});
+
+const SECTIONS = [
+  {
+    title: "1. Aceptación de los términos",
+    body: "Al acceder y utilizar Fútbol Libre TV aceptas estos términos y condiciones. Si no estás de acuerdo con ellos, te pedimos que no utilices el sitio.",
+  },
+  {
+    title: "2. Uso del servicio",
+    body: "El servicio se ofrece únicamente con fines de entretenimiento e informativos. El contenido en vivo se obtiene de fuentes de terceros disponibles públicamente en internet. El sitio no aloja ningún archivo de video en sus servidores.",
+  },
+  {
+    title: "3. Propiedad intelectual",
+    body: "Las marcas, nombres y logotipos de los canales (ESPN, FOX Sports, TUDN, entre otros) pertenecen a sus respectivos propietarios. El sitio no reclama ninguna propiedad sobre ellos.",
+  },
+  {
+    title: "4. Responsabilidad",
+    body: "No garantizamos la disponibilidad continua del servicio ni la calidad de las transmisiones, ya que dependen de fuentes de terceros. No seremos responsables por interrupciones, caídas o errores en la visualización.",
+  },
+  {
+    title: "5. Enlaces a terceros",
+    body: "El sitio puede redirigir a plataformas de terceros para la reproducción de contenido. No tenemos control sobre dichas plataformas y no asumimos responsabilidad por su contenido o funcionamiento.",
+  },
+  {
+    title: "6. Modificaciones",
+    body: "Nos reservamos el derecho de modificar estos términos en cualquier momento. Los cambios serán efectivos al momento de su publicación en esta página.",
+  },
+];
+---
+
+<BaseLayout
+  title={meta.title}
+  description={meta.description}
+  path={meta.path}
+  keywords={meta.keywords}
+>
+  <main id="main-content" class="page-shell flex-1">
+    <h1 class="mt-3 mb-5 text-center text-4xl font-bold text-emerald-800">
+      Términos y Condiciones
+    </h1>
+    <p class="mb-6 text-gray-600">Última actualización: agosto de 2026.</p>
+    {SECTIONS.map((s) => (
+      <section class="mb-5">
+        <h2 class="mb-2 text-xl font-semibold text-emerald-800">{s.title}</h2>
+        <p class="text-gray-600">{s.body}</p>
+      </section>
+    ))}
+  </main>
+</BaseLayout>

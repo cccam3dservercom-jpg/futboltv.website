@@ -1,0 +1,37 @@
+---
+interface Props {
+  src: string;
+  title: string;
+}
+
+const { src, title } = Astro.props;
+---
+
+<div class="channel-player overflow-hidden bg-black">
+  <iframe
+    id="embedIframe"
+    src={src}
+    title={title}
+    class="aspect-video w-full"
+    allowfullscreen
+    allow="autoplay; encrypted-media; picture-in-picture"
+  ></iframe>
+</div>
+<div class="mt-3 text-center">
+  <button
+    id="btnIframe"
+    class="rounded-full bg-green-700 px-5 py-2 font-bold text-white transition-colors hover:bg-green-800"
+  >
+    ↻ Recargar canal
+  </button>
+</div>
+
+<script>
+  const frame = document.getElementById("embedIframe") as HTMLIFrameElement | null;
+  const btn = document.getElementById("btnIframe") as HTMLButtonElement | null;
+
+  btn?.addEventListener("click", () => {
+    // re-assigning src forces the iframe to reload
+    if (frame) frame.src = frame.src;
+  });
+</script>
